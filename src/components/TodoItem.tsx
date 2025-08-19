@@ -1,0 +1,124 @@
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { api } from "@/convex/_generated/api";
+import { Doc } from "@/convex/_generated/dataModel";
+import { motion } from "framer-motion";
+import { Calendar, Clock, MoreVertical, Trash2 } from "lucide-react";
+import { useMutation } from "convex/react";
+import { toast } from "sonner";
+
+interface TodoItemProps {
+  todo: Doc<"todos">;
+}
+
+export function TodoItem({ todo }: TodoItemProps) {
+  const toggleTodo = useMutation(api.todos.toggleTodo);
+  const deleteTodo = useMutation(api.todos.deleteTodo);
+
+  const handleToggle = async () => {
+    try {
+      await toggleTodo({ id: todo._id });
+      toast.success(todo.completed ? "Todo marked as pending" : "Todo completed!");
+    } catch (error) {
+      toast.error("Failed to update todo");
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      await deleteTodo({ id: todo._id });
+      toast.success("Todo deleted");
+    } catch (error) {
+      toast.error("Failed to delete todo");
+    }
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case "high": return "text-red-500";
+      case "medium": return "text-yellow-500";
+      case "low": return "text-green-500";
+      default: return "text-gray-500";
+    }
+  };
+
+  const formatDate = (timestamp: number) => {
+    return new Date(timestamp).toLocaleDateString();
+  };
+
+  const isOverdue = todo.dueDate && todo.dueDate < Date.now() && !todo.completed;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
+      className={`group p-4 border rounded-lg transition-all hover:shadow-md ${
+        todo.completed ? "bg-muted/50" : "bg-card"
+      } ${isOverdue ? "border-red-200 bg-red-50/50" : ""}`}
+    >
+      <div className="flex items-start gap-3">
+        <Checkbox
+          checked={todo.completed}
+          onCheckedChange={handleToggle}
+          className="mt-1"
+        />
+        
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className={`font-medium ${todo.completed ? "line-through text-muted-foreground" : ""}`}>
+              {todo.title}
+            </h3>
+            
+            <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <span className={`text-xs font-medium px-2 py-1 rounded-full ${getPriorityColor(todo.priority)} bg-current/10`}>
+                {todo.priority}
+              </span>
+              
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                    <MoreVertical className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={handleDelete} className="text-red-600">
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Delete
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
+          
+          {todo.description && (
+            <p className={`text-sm mt-1 ${todo.completed ? "line-through text-muted-foreground" : "text-muted-foreground"}`}>
+              {todo.description}
+            </p>
+          )}
+          
+          <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
+            <div className="flex items-center gap-1">
+              <Clock className="h-3 w-3" />
+              <span>{formatDate(todo._creationTime)}</span>
+            </div>
+            
+            {todo.dueDate && (
+              <div className={`flex items-center gap-1 ${isOverdue ? "text-red-500" : ""}`}>
+                <Calendar className="h-3 w-3" />
+                <span>{formatDate(todo.dueDate)}</span>
+                {isOverdue && <span className="text-red-500 font-medium">(Overdue)</span>}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
