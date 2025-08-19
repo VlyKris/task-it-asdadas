@@ -52,21 +52,21 @@ export default function Dashboard() {
 
   return (
     <Protected>
-      <div className="min-h-screen bg-slate-50">
+      <div className="min-h-screen bg-background text-foreground">
         {/* Header */}
         <motion.header
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white border-b border-slate-200 sticky top-0 z-10"
+          className="bg-background/70 border-b border-border backdrop-blur-lg sticky top-0 z-20"
         >
           <div className="container mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-                <CheckCircle2 className="h-5 w-5 text-white" />
+              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                <CheckCircle2 className="h-5 w-5 text-primary-foreground" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-slate-900">TodoFlow</h1>
-                <p className="text-sm text-slate-600">Welcome back, {user?.name || user?.email}</p>
+                <h1 className="text-xl font-bold text-foreground">TodoFlow</h1>
+                <p className="text-sm text-muted-foreground">Welcome back, {user?.name || user?.email}</p>
               </div>
             </div>
             <UserButton />
@@ -82,29 +82,29 @@ export default function Dashboard() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="bg-white rounded-lg border border-slate-200 p-6 mb-6"
+            className="bg-card rounded-lg border border-border p-6 mb-6"
           >
             <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-slate-900">Your Tasks</h2>
+              <h2 className="text-lg font-semibold text-foreground">Your Tasks</h2>
               <TodoForm />
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Search tasks..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
+                  className="pl-10 bg-input border-border focus:ring-ring"
                 />
               </div>
               
               <Select value={filterStatus} onValueChange={(value: "all" | "pending" | "completed") => setFilterStatus(value)}>
-                <SelectTrigger className="w-full sm:w-[140px]">
+                <SelectTrigger className="w-full sm:w-[140px] bg-input border-border focus:ring-ring">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-popover border-border">
                   <SelectItem value="all">All Tasks</SelectItem>
                   <SelectItem value="pending">Pending</SelectItem>
                   <SelectItem value="completed">Completed</SelectItem>
@@ -112,11 +112,11 @@ export default function Dashboard() {
               </Select>
 
               <Select value={sortBy} onValueChange={(value: "newest" | "oldest" | "priority") => setSortBy(value)}>
-                <SelectTrigger className="w-full sm:w-[140px]">
+                <SelectTrigger className="w-full sm:w-[140px] bg-input border-border focus:ring-ring">
                   <SortAsc className="h-4 w-4 mr-2" />
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-popover border-border">
                   <SelectItem value="newest">Newest</SelectItem>
                   <SelectItem value="oldest">Oldest</SelectItem>
                   <SelectItem value="priority">Priority</SelectItem>
@@ -130,20 +130,20 @@ export default function Dashboard() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
-            className="space-y-3"
+            className="space-y-4"
           >
             {!todos ? (
               <div className="text-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-                <p className="text-slate-600 mt-4">Loading your tasks...</p>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+                <p className="text-muted-foreground mt-4">Loading your tasks...</p>
               </div>
             ) : filteredTodos?.length === 0 ? (
-              <div className="text-center py-12 bg-white rounded-lg border border-slate-200">
-                <CheckCircle2 className="h-12 w-12 text-slate-400 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-slate-900 mb-2">
+              <div className="text-center py-12 bg-card rounded-lg border border-border">
+                <CheckCircle2 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-foreground mb-2">
                   {searchTerm || filterStatus !== "all" ? "No tasks found" : "No tasks yet"}
                 </h3>
-                <p className="text-slate-600 mb-6">
+                <p className="text-muted-foreground mb-6">
                   {searchTerm || filterStatus !== "all" 
                     ? "Try adjusting your search or filter criteria"
                     : "Create your first task to get started with TodoFlow"

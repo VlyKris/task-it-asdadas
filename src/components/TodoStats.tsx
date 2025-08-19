@@ -16,7 +16,7 @@ export function TodoStats() {
       title: "Total Tasks",
       value: stats.total,
       icon: Target,
-      color: "text-blue-500",
+      color: "text-chart-2",
     },
     {
       title: "Completed",
@@ -34,7 +34,7 @@ export function TodoStats() {
       title: "High Priority",
       value: stats.highPriority,
       icon: AlertCircle,
-      color: "text-red-500",
+      color: "text-destructive",
     },
   ];
 
@@ -45,11 +45,11 @@ export function TodoStats() {
           key={stat.title}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: index * 0.1 }}
+          transition={{ delay: index * 0.1, type: "spring", stiffness: 100 }}
         >
-          <Card>
+          <Card className="bg-card/50 border-border hover:border-primary/70 transition-colors">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">{stat.title}</CardTitle>
               <stat.icon className={`h-4 w-4 ${stat.color}`} />
             </CardHeader>
             <CardContent>
